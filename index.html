@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Turbo Horizon 3D — Car Racing</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Turbo Horizon 3D — 1000 KM/H Arcade Racer</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -15,95 +15,119 @@
 </head>
 <body>
   <div id="game-container"></div>
+  <div id="popups-layer"></div>
+  <div id="ripple-layer"></div>
 
-  <!-- HUD Overlay -->
+  <!-- Minimal 4-Item Peripheral HUD -->
   <div id="hud" class="hidden">
     <div class="hud-top">
-      <div class="stat-card">
-        <span class="label">SCORE</span>
-        <span id="score-value" class="value">0</span>
+      <div class="hud-pill">
+        <div class="pill-row">
+          <span id="hud-level" class="chunky-sm">LVL 1</span>
+          <span id="hud-progress-pct" class="muted-sm">0%</span>
+        </div>
+        <div class="mini-progress-bg"><div id="hud-progress-fill" class="mini-progress-fill"></div></div>
       </div>
-      <div class="stat-card">
-        <span class="label">DISTANCE</span>
-        <span id="distance-value" class="value">0 m</span>
+
+      <div class="hud-pill hud-score-pill">
+        <div class="pill-row">
+          <span id="hud-score" class="chunky-md">0</span>
+          <span id="hud-combo" class="combo-chip hidden">x1</span>
+        </div>
+        <div class="pill-sub">
+          <span id="hud-coins">🪙 0</span>
+          <span id="hud-buffs"></span>
+        </div>
       </div>
-      <div class="stat-card">
-        <span class="label">BEST</span>
-        <span id="best-value" class="value">0</span>
-      </div>
-      <div class="hud-actions">
-        <button id="btn-theme" title="Toggle Day/Neon Theme (T)">Theme</button>
-        <button id="btn-camera" title="Switch Camera (C)">Cam</button>
-        <button id="btn-mute" title="Mute/Unmute Audio (M)">Audio</button>
-        <button id="btn-pause" title="Pause (P)">Pause</button>
+
+      <div class="hud-tools">
+        <button id="btn-horn" title="Horn (H)">📯</button>
+        <button id="btn-cam" title="Camera (C)">🎥</button>
+        <button id="btn-mute" title="Mute (M)">🔊</button>
+        <button id="btn-pause" title="Pause (P)">⏸</button>
       </div>
     </div>
 
-    <div id="combo-banner" class="combo-banner hidden">NEAR MISS! +150</div>
+    <div id="fork-banner" class="fork-banner hidden">⚡ RANDOM FORK AHEAD: ◀ BOOST/JUMP | COINS/SHIELD ▶</div>
 
     <div class="hud-bottom">
-      <div class="gauge-card">
-        <div class="speed-readout">
-          <span id="speed-value">0</span>
-          <small>KM/H</small>
-        </div>
+      <div class="speed-block">
+        <span id="hud-speed" class="speed-num">0</span>
+        <span class="speed-unit">KM/H</span>
       </div>
 
-      <div class="nitro-card">
-        <div class="nitro-header">
-          <span>NITRO (SHIFT)</span>
-          <span id="nitro-pct">100%</span>
-        </div>
-        <div class="nitro-bar-bg">
-          <div id="nitro-bar-fill" class="nitro-bar-fill"></div>
-        </div>
-      </div>
-
-      <div class="shield-card">
-        <span class="label">HULL</span>
-        <div id="lives-dots" class="lives-dots"></div>
+      <!-- Desktop Live Keycaps -->
+      <div id="keycaps-bar" class="keycaps-bar">
+        <kbd data-key="KeyW">W</kbd>
+        <kbd data-key="KeyA">A</kbd>
+        <kbd data-key="KeyS">S</kbd>
+        <kbd data-key="KeyD">D</kbd>
+        <kbd data-key="Space">SPACE</kbd>
+        <kbd data-key="ShiftLeft">SHIFT</kbd>
+        <kbd data-key="KeyH">H</kbd>
       </div>
     </div>
 
-    <!-- Mobile / Touch Controls -->
+    <!-- Mobile Thumb Arcs (Auto-accelerate enabled on touch) -->
     <div id="touch-controls" class="touch-controls">
-      <div class="touch-left">
-        <button id="touch-steer-left" aria-label="Steer Left">◀</button>
-        <button id="touch-steer-right" aria-label="Steer Right">▶</button>
+      <div class="touch-arc touch-left">
+        <button id="touch-left" class="thumb-btn" aria-label="Steer Left">◀</button>
+        <button id="touch-right" class="thumb-btn" aria-label="Steer Right">▶</button>
       </div>
-      <div class="touch-right">
-        <button id="touch-brake" aria-label="Brake">BRAKE</button>
-        <button id="touch-nitro" aria-label="Nitro">NITRO</button>
-        <button id="touch-gas" aria-label="Gas">GAS</button>
+      <div class="touch-arc touch-right">
+        <button id="touch-horn" class="thumb-btn thumb-sm" aria-label="Horn">📯</button>
+        <button id="touch-drift" class="thumb-btn" aria-label="Drift">DRIFT</button>
+        <button id="touch-boost" class="thumb-btn thumb-boost" aria-label="Boost">BOOST</button>
       </div>
     </div>
   </div>
 
-  <!-- Start / Pause / Game Over Overlay -->
-  <div id="overlay" class="overlay">
-    <div class="modal">
-      <p class="eyebrow">WEBGL 3D HIGHWAY RACER</p>
-      <h1 id="modal-title">TURBO HORIZON 3D</h1>
-      <p id="modal-subtitle" class="subtitle">
-        Weave through highway traffic, trigger near-miss combos, collect coins, and fire nitro boost.
-      </p>
+  <!-- Zero-Friction Live Menu / Finish / Countdown Overlay -->
+  <div id="menu-overlay" class="menu-overlay">
+    <div class="menu-top-bar">
+      <div class="wallet-pill">🪙 <strong id="menu-coins">250</strong></div>
+      <div id="orientation-pill" class="orientation-pill hidden">📱 Rotate for wider view</div>
+      <div class="nav-chips">
+        <button id="open-garage" class="chip-btn">🚗 Garage</button>
+        <button id="open-tracks" class="chip-btn">🗺 Tracks</button>
+        <button id="open-awards" class="chip-btn">🏆 Awards</button>
+      </div>
+    </div>
 
-      <div id="final-stats" class="final-stats hidden">
-        <div><span>Score</span><strong id="final-score">0</strong></div>
-        <div><span>Distance</span><strong id="final-distance">0 m</strong></div>
-        <div><span>High Score</span><strong id="final-best">0</strong></div>
+    <div id="menu-center" class="menu-center">
+      <h1 id="hero-title" class="hero-title">TURBO HORIZON 3D</h1>
+      <p id="hero-sub" class="hero-sub">Apex GT · Neon Skyline · 1000 KM/H Arcade Racer</p>
+
+      <div id="finish-card" class="finish-card hidden">
+        <div><span>SCORE</span><strong id="fin-score">0</strong></div>
+        <div><span>TOP KPH</span><strong id="fin-kph">0</strong></div>
+        <div><span>+COINS</span><strong id="fin-coins">+0</strong></div>
       </div>
 
-      <div class="controls-grid">
-        <div><kbd>W</kbd> / <kbd>↑</kbd> Accelerate</div>
-        <div><kbd>S</kbd> / <kbd>↓</kbd> Brake / Reverse</div>
-        <div><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Steer</div>
-        <div><kbd>Shift</kbd> Nitro Boost</div>
-        <div><kbd>Space</kbd> Drift</div>
-        <div><kbd>C</kbd> Camera · <kbd>T</kbd> Theme · <kbd>M</kbd> Mute</div>
-      </div>
+      <button id="btn-play" class="play-btn">PLAY</button>
+      <p id="restart-hint" class="restart-hint hidden">Press <kbd>R</kbd> for instant restart</p>
+    </div>
+  </div>
 
-      <button id="btn-start" class="primary-btn">START RACE</button>
+  <!-- 3-2-1 Tab Return Countdown -->
+  <div id="countdown-overlay" class="countdown-overlay hidden">
+    <div id="countdown-num" class="countdown-num">3</div>
+  </div>
+
+  <!-- Achievement Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Compact Drawer Modal for Garage / Tracks / Awards -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 id="drawer-title">Garage</h2>
+        <div class="drawer-meta">
+          <span class="wallet-pill">🪙 <strong id="drawer-coins">0</strong></span>
+          <button id="drawer-close" class="chip-btn">✕</button>
+        </div>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
     </div>
   </div>
 
