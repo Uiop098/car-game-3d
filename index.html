@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Turbo Horizon 3D — Car Racing</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- HUD Overlay -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="stat-card">
+        <span class="label">SCORE</span>
+        <span id="score-value" class="value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">DISTANCE</span>
+        <span id="distance-value" class="value">0 m</span>
+      </div>
+      <div class="stat-card">
+        <span class="label">BEST</span>
+        <span id="best-value" class="value">0</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-theme" title="Toggle Day/Neon Theme (T)">Theme</button>
+        <button id="btn-camera" title="Switch Camera (C)">Cam</button>
+        <button id="btn-mute" title="Mute/Unmute Audio (M)">Audio</button>
+        <button id="btn-pause" title="Pause (P)">Pause</button>
+      </div>
+    </div>
+
+    <div id="combo-banner" class="combo-banner hidden">NEAR MISS! +150</div>
+
+    <div class="hud-bottom">
+      <div class="gauge-card">
+        <div class="speed-readout">
+          <span id="speed-value">0</span>
+          <small>KM/H</small>
+        </div>
+      </div>
+
+      <div class="nitro-card">
+        <div class="nitro-header">
+          <span>NITRO (SHIFT)</span>
+          <span id="nitro-pct">100%</span>
+        </div>
+        <div class="nitro-bar-bg">
+          <div id="nitro-bar-fill" class="nitro-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="shield-card">
+        <span class="label">HULL</span>
+        <div id="lives-dots" class="lives-dots"></div>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Controls -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="touch-left">
+        <button id="touch-steer-left" aria-label="Steer Left">◀</button>
+        <button id="touch-steer-right" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-brake" aria-label="Brake">BRAKE</button>
+        <button id="touch-nitro" aria-label="Nitro">NITRO</button>
+        <button id="touch-gas" aria-label="Gas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start / Pause / Game Over Overlay -->
+  <div id="overlay" class="overlay">
+    <div class="modal">
+      <p class="eyebrow">WEBGL 3D HIGHWAY RACER</p>
+      <h1 id="modal-title">TURBO HORIZON 3D</h1>
+      <p id="modal-subtitle" class="subtitle">
+        Weave through highway traffic, trigger near-miss combos, collect coins, and fire nitro boost.
+      </p>
+
+      <div id="final-stats" class="final-stats hidden">
+        <div><span>Score</span><strong id="final-score">0</strong></div>
+        <div><span>Distance</span><strong id="final-distance">0 m</strong></div>
+        <div><span>High Score</span><strong id="final-best">0</strong></div>
+      </div>
+
+      <div class="controls-grid">
+        <div><kbd>W</kbd> / <kbd>↑</kbd> Accelerate</div>
+        <div><kbd>S</kbd> / <kbd>↓</kbd> Brake / Reverse</div>
+        <div><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Steer</div>
+        <div><kbd>Shift</kbd> Nitro Boost</div>
+        <div><kbd>Space</kbd> Drift</div>
+        <div><kbd>C</kbd> Camera · <kbd>T</kbd> Theme · <kbd>M</kbd> Mute</div>
+      </div>
+
+      <button id="btn-start" class="primary-btn">START RACE</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
