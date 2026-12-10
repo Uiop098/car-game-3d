@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Turbo Horizon 3D — 1000 KM/H Arcade Racer</title>
+  <meta name="theme-color" content="#17232b" />
+  <title>Turbo Horizon 3D — Arcade Racing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./arcade-ui.css" />
   <script type="importmap">
     {
       "imports": {
@@ -18,10 +23,10 @@
   <div id="popups-layer"></div>
   <div id="ripple-layer"></div>
 
-  <!-- Minimal 4-Item Peripheral HUD -->
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div class="hud-pill">
+        <div class="hud-eyebrow">STAGE PROGRESS</div>
         <div class="pill-row">
           <span id="hud-level" class="chunky-sm">LVL 1</span>
           <span id="hud-progress-pct" class="muted-sm">0%</span>
@@ -30,6 +35,7 @@
       </div>
 
       <div class="hud-pill hud-score-pill">
+        <div class="hud-eyebrow">RUN SCORE</div>
         <div class="pill-row">
           <span id="hud-score" class="chunky-md">0</span>
           <span id="hud-combo" class="combo-chip hidden">x1</span>
@@ -41,34 +47,40 @@
       </div>
 
       <div class="hud-tools">
-        <button id="btn-horn" title="Horn (H)">📯</button>
-        <button id="btn-cam" title="Camera (C)">🎥</button>
-        <button id="btn-mute" title="Mute (M)">🔊</button>
-        <button id="btn-pause" title="Pause (P)">⏸</button>
+        <button id="btn-horn" title="Horn (H)" aria-label="Horn">📯</button>
+        <button id="btn-cam" title="Camera (C)" aria-label="Change camera">🎥</button>
+        <button id="btn-mute" title="Mute (M)" aria-label="Toggle sound">🔊</button>
+        <button id="btn-pause" title="Pause (P)" aria-label="Pause">Ⅱ</button>
       </div>
     </div>
 
-    <div id="fork-banner" class="fork-banner hidden">⚡ RANDOM FORK AHEAD: ◀ BOOST/JUMP | COINS/SHIELD ▶</div>
+    <div id="fork-banner" class="fork-banner hidden">ROUTE SPLIT AHEAD · LEFT: BOOST / RIGHT: COINS</div>
 
     <div class="hud-bottom">
-      <div class="speed-block">
-        <span id="hud-speed" class="speed-num">0</span>
-        <span class="speed-unit">KM/H</span>
+      <div id="keycaps-bar" class="keycaps-bar" aria-label="Keyboard controls">
+        <kbd data-key="KeyW">W</kbd><kbd data-key="KeyA">A</kbd><kbd data-key="KeyS">S</kbd><kbd data-key="KeyD">D</kbd>
+        <kbd data-key="Space">SPACE</kbd><kbd data-key="ShiftLeft">SHIFT</kbd><kbd data-key="KeyH">H</kbd>
       </div>
-
-      <!-- Desktop Live Keycaps -->
-      <div id="keycaps-bar" class="keycaps-bar">
-        <kbd data-key="KeyW">W</kbd>
-        <kbd data-key="KeyA">A</kbd>
-        <kbd data-key="KeyS">S</kbd>
-        <kbd data-key="KeyD">D</kbd>
-        <kbd data-key="Space">SPACE</kbd>
-        <kbd data-key="ShiftLeft">SHIFT</kbd>
-        <kbd data-key="KeyH">H</kbd>
+      <div class="drive-gauge" aria-label="Speed and gear">
+        <div class="gauge-copy">
+          <div class="hud-eyebrow">VEHICLE SPEED</div>
+          <div class="speed-block"><span id="hud-speed" class="speed-num">0</span><span class="speed-unit">KM/H</span></div>
+        </div>
+        <div class="gear-dial"><span class="gear-label">GEAR</span><strong id="hud-gear">1</strong><div class="rpm-track"><i id="hud-rpm"></i></div></div>
       </div>
     </div>
 
-    <!-- Mobile Thumb Arcs (Auto-accelerate enabled on touch) -->
+    <div id="track-map" class="track-map" aria-label="Track route map">
+      <div class="map-heading"><span>ROUTE</span><span class="map-live">LIVE</span></div>
+      <svg viewBox="0 0 120 76" role="img" aria-label="S-bend circuit map">
+        <path class="map-outline" d="M14 67 C14 52 42 57 42 42 S18 25 36 14 S70 18 73 32 S50 52 68 61 S98 54 106 40" />
+        <path class="map-route" d="M14 67 C14 52 42 57 42 42 S18 25 36 14 S70 18 73 32 S50 52 68 61 S98 54 106 40" />
+        <circle class="map-start" cx="14" cy="67" r="3" /><circle class="map-finish" cx="106" cy="40" r="3" />
+        <circle class="map-player" cx="14" cy="67" r="4" />
+      </svg>
+      <div class="map-legend"><span>START</span><span>FINISH</span></div>
+    </div>
+
     <div id="touch-controls" class="touch-controls">
       <div class="touch-arc touch-left">
         <button id="touch-left" class="thumb-btn" aria-label="Steer Left">◀</button>
@@ -82,55 +94,46 @@
     </div>
   </div>
 
-  <!-- Zero-Friction Live Menu / Finish / Countdown Overlay -->
   <div id="menu-overlay" class="menu-overlay">
     <div class="menu-top-bar">
-      <div class="wallet-pill">🪙 <strong id="menu-coins">250</strong></div>
-      <div id="orientation-pill" class="orientation-pill hidden">📱 Rotate for wider view</div>
+      <div class="wallet-pill">CREDITS <strong id="menu-coins">250</strong></div>
+      <div id="orientation-pill" class="orientation-pill hidden">Rotate for a wider view</div>
       <div class="nav-chips">
-        <button id="open-garage" class="chip-btn">🚗 Garage</button>
-        <button id="open-tracks" class="chip-btn">🗺 Tracks</button>
-        <button id="open-awards" class="chip-btn">🏆 Awards</button>
+        <button id="open-garage" class="chip-btn">GARAGE</button>
+        <button id="open-tracks" class="chip-btn">CIRCUITS</button>
+        <button id="open-awards" class="chip-btn">RECORDS</button>
       </div>
     </div>
 
     <div id="menu-center" class="menu-center">
-      <h1 id="hero-title" class="hero-title">TURBO HORIZON 3D</h1>
-      <p id="hero-sub" class="hero-sub">Apex GT · Neon Skyline · 1000 KM/H Arcade Racer</p>
-
+      <p class="menu-kicker">ARCADE MOTORSPORT · EST. 1994</p>
+      <h1 id="hero-title" class="hero-title">TURBO HORIZON <span>3D</span></h1>
+      <p id="hero-sub" class="hero-sub">Apex GT · Neon Skyline · Arcade Racer</p>
       <div id="finish-card" class="finish-card hidden">
-        <div><span>SCORE</span><strong id="fin-score">0</strong></div>
-        <div><span>TOP KPH</span><strong id="fin-kph">0</strong></div>
-        <div><span>+COINS</span><strong id="fin-coins">+0</strong></div>
+        <div><span>RUN SCORE</span><strong id="fin-score">0</strong></div>
+        <div><span>TOP SPEED</span><strong id="fin-kph">0</strong></div>
+        <div><span>CREDITS</span><strong id="fin-coins">+0</strong></div>
       </div>
-
-      <button id="btn-play" class="play-btn">PLAY</button>
-      <p id="restart-hint" class="restart-hint hidden">Press <kbd>R</kbd> for instant restart</p>
+      <button id="btn-play" class="play-btn">START RACE <span>↗</span></button>
+      <p id="restart-hint" class="restart-hint hidden">Press <kbd>R</kbd> for an instant restart</p>
     </div>
+    <div class="menu-footer"><span>COASTAL GRAND PRIX SERIES</span><span>WASD / ARROWS TO DRIVE</span></div>
   </div>
 
-  <!-- 3-2-1 Tab Return Countdown -->
-  <div id="countdown-overlay" class="countdown-overlay hidden">
-    <div id="countdown-num" class="countdown-num">3</div>
-  </div>
-
-  <!-- Achievement Toast -->
+  <div id="countdown-overlay" class="countdown-overlay hidden"><div id="countdown-num" class="countdown-num">3</div></div>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Compact Drawer Modal for Garage / Tracks / Awards -->
   <div id="drawer-backdrop" class="drawer-backdrop hidden">
     <div class="drawer">
       <div class="drawer-header">
         <h2 id="drawer-title">Garage</h2>
-        <div class="drawer-meta">
-          <span class="wallet-pill">🪙 <strong id="drawer-coins">0</strong></span>
-          <button id="drawer-close" class="chip-btn">✕</button>
-        </div>
+        <div class="drawer-meta"><span class="wallet-pill">CREDITS <strong id="drawer-coins">0</strong></span><button id="drawer-close" class="chip-btn" aria-label="Close">✕</button></div>
       </div>
       <div id="drawer-body" class="drawer-body"></div>
     </div>
   </div>
 
   <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/ui-polish.js"></script>
 </body>
 </html>
